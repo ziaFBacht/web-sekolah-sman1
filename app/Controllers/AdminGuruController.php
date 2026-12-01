@@ -98,4 +98,23 @@ class AdminGuruController extends BaseController
 
         return redirect()->to('/admin/guru')->with('success', 'Data guru berhasil dihapus');
     }
+
+    public function uploadImage()
+    {
+        $file = $this->request->getFile('image');
+        
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            $newName = $file->getRandomName();
+            // Simpan gambar ke folder public/uploads/berita
+            $file->move('uploads/berita', $newName);
+            
+            // Kembalikan URL ke Javascript
+            return $this->response->setJSON([
+                'status' => 'success',
+                'url'    => base_url('uploads/berita/' . $newName)
+            ]);
+        }
+        
+        return $this->response->setJSON(['status' => 'error', 'message' => 'File tidak valid atau kosong'])->setStatusCode(400);
+    }
 }

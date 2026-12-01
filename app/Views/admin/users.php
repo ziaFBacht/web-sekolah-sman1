@@ -203,23 +203,47 @@
 
     // Fungsi Filter Users
     function filterUsers() {
-        let search = document.getElementById('searchUser').value.toLowerCase();
-        let filterRole = document.getElementById('filterRole').value.toLowerCase();
+        let search = document.getElementById('searchUser').value.toLowerCase().trim();
+        let filterRole = document.getElementById('filterRole').value.toLowerCase().trim();
         let rows = document.querySelectorAll('#tabelUsers tbody tr.row-data');
+        let visibleCount = 0;
 
         rows.forEach(row => {
+            // Ambil teks dan pastikan spasi berlebih dibersihkan
             let text = row.innerText.toLowerCase();
-            let role = row.querySelector('.col-role').innerText.toLowerCase();
+            let roleElement = row.querySelector('.col-role');
+            let role = roleElement ? roleElement.innerText.toLowerCase().trim() : '';
 
-            let matchSearch = text.includes(search);
+            // Cek kecocokan
+            let matchSearch = search === "" || text.includes(search);
             let matchRole = filterRole === "" || role === filterRole;
 
             if (matchSearch && matchRole) {
                 row.style.display = '';
+                visibleCount++;
             } else {
                 row.style.display = 'none';
             }
         });
+
+        // Tampilkan pesan "Data tidak ditemukan" jika hasil filter kosong
+        let tbody = document.querySelector('#tabelUsers tbody');
+        let emptyRow = document.getElementById('emptyFilterRow');
+
+        // Jika tidak ada baris yang cocok dan tabel sebenarnya memiliki data
+        if (visibleCount === 0 && rows.length > 0) {
+            if (!emptyRow) {
+                emptyRow = document.createElement('tr');
+                emptyRow.id = 'emptyFilterRow';
+                emptyRow.innerHTML = '<td colspan="4" class="text-center py-8 text-gray-500 italic">Pencarian tidak menemukan hasil yang cocok.</td>';
+                tbody.appendChild(emptyRow);
+            } else {
+                emptyRow.style.display = '';
+            }
+        } else if (emptyRow) {
+            // Sembunyikan pesan kosong jika ada hasil yang ditemukan
+            emptyRow.style.display = 'none';
+        }
     }
 
     function closeModalTambah() {

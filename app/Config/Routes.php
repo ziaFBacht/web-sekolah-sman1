@@ -41,13 +41,24 @@ $routes->post('admin/berita/store', 'AdminBeritaController::store');
 $routes->post('admin/berita/update', 'AdminBeritaController::update');
 $routes->get('admin/berita/delete/(:num)', 'AdminBeritaController::delete/$1');
 $routes->post('admin/berita/uploadImage', 'AdminBeritaController::uploadImage');
+$routes->group('admin', function($routes) {
+    $routes->get('prestasi', 'AdminPrestasiController::index');
+    $routes->get('prestasi/approve/(:num)', 'AdminPrestasiController::approve/$1');
+    $routes->get('prestasi/reject/(:num)', 'AdminPrestasiController::reject/$1');
+});
 
 $routes->get('admin/users/searchNomorInduk', 'AdminController::searchNomorInduk');
 
 $routes->group('siswa', function($routes) {
     $routes->get('dashboard', 'SiswaController::index');
+    $routes->post('prestasi/store', 'SiswaController::storePrestasi');
 });
 
 $routes->group('guru', function($routes) {
     $routes->get('dashboard', 'GuruController::index');
 });
+$routes->get('guru/berita', 'GuruBeritaController::index');
+$routes->post('guru/berita/store', 'GuruBeritaController::store');
+$routes->post('guru/berita/update', 'GuruBeritaController::update');
+$routes->get('guru/berita/delete/(:num)', 'GuruBeritaController::delete/$1');
+$routes->post('guru/berita/uploadImage', 'GuruBeritaController::uploadImage');

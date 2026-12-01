@@ -18,12 +18,12 @@
 <body class="bg-gray-100 flex h-screen overflow-hidden text-gray-800 font-sans">
 
     <!-- Sidebar -->
-    <?= $this->include('partials/sidebar_admin') ?>
+    <?= $this->include('partials/sidebar') ?>
 
     <!-- Kontainer Utama -->
     <div class="flex-1 flex flex-col overflow-hidden bg-gray-50">
         
-        <?= $this->include('partials/topbar_admin') ?>
+        <?= $this->include('partials/topbar') ?>
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
             <?= $this->renderSection('content') ?>

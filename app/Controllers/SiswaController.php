@@ -1,13 +1,15 @@
 <?php
 
 namespace App\Controllers;
+
 use App\Models\SiswaModel;
+use App\Models\PrestasiModel;
 
 class SiswaController extends BaseController
 {
-    public function initController(\CodeIgniter\HTTP\RequestInterface $request, \CodeIgniter\HTTP\ResponseInterface $response, \Psr\Log\LoggerInterface $logger)
+    public function initController(\CodeIgniter\HTTP\RequestInterface $request, \CodeIgniter\HTTP\ResponseInterface $response, \Psr\Log\LoggerInterface$logger)
     {
-        parent::initController($request, $response, $logger);
+        parent::initController($request, $response,$logger);
         session();
     }
 
@@ -18,20 +20,40 @@ class SiswaController extends BaseController
             return redirect()->to('/login');
         }
 
-        $siswaModel = new SiswaModel();
+        $siswaModel = new SiswaModel();$prestasiModel = new PrestasiModel();
         
-        // Username yang dipakai login (diasumsikan sebagai NISN)
-        $nisn = session()->get('username'); 
+        $nisn = session()->get('username');$userId = session()->get('id');
 
-        // Cari data master siswa yang NISN-nya cocok dengan username
-        $profilSiswa = $siswaModel->where('nisn', $nisn)->first();
+        $profilSiswa = $siswaModel->where('nisn',$nisn)->first();
 
         $data = [
-            'title' => 'Portal Siswa',
+            'title' => 'Dashboard Siswa',
             'username' => $nisn,
-            'profil' => $profilSiswa // Kirim profil lengkap ke view
+            'profil' => $profilSiswa,
+            // Tarik riwayat pengajuan prestasi khusus untuk siswa yang sedang login
+            'riwayat_prestasi' => $prestasiModel->where('user_id',$userId)->orderBy('created_at', 'DESC')->findAll()
         ];
 
         return view('siswa/dashboard', $data);
+    }
+    
+    public function storePrestasi()
+    {
+        if (!session()->get('isLoggedIn') || session()->get('role') !== 'siswa') {
+            return redirect()->to('/login');
+        }
+
+        $prestasiModel = new PrestasiModel();$data = [
+            'user_id'           => session()->get('id'),
+            'judul_prestasi'    => $this->request->getPost('judul_prestasi'),
+            'kategori'          => $this->request->getPost('kategori'),
+            'deskripsi_singkat' => $this->request->getPost('deskripsi_singkat'),
+            'link_drive'        => $this->request->getPost('link_drive'),
+            'status'            => 'pending' // Status otomatis awal
+        ];
+
+        $prestasiModel->insert($data);
+
+        return redirect()->to('/siswa/dashboard')->with('success', 'Prestasi berhasil diajukan dan sedang menunggu review Guru/Admin.');
     }
 }

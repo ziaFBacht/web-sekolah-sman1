@@ -59,10 +59,10 @@
         <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
             <div class="max-w-2xl">
                 <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block">Pusat Informasi</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900">Kabar Terbaru & Agenda</h2>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900">Berita Terbaru</h2>
             </div>
-            <a href="#" class="hidden md:inline-flex items-center text-primary font-semibold hover:text-blue-900 transition group">
-                Lihat Semua Mading 
+            <a href="<?= base_url('/berita') ?>" class="hidden md:inline-flex items-center text-primary font-semibold hover:text-blue-900 transition group">
+                Lihat Semua Berita 
                 <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition"></i>
             </a>
         </div>
@@ -72,7 +72,7 @@
             
             <?php if(empty($berita_terbaru)): ?>
                 <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-10 text-gray-500">
-                    Belum ada kabar atau agenda terbaru saat ini.
+                    Belum ada berita terbaru saat ini.
                 </div>
             <?php else: ?>
                 <?php foreach($berita_terbaru as $row): ?>
@@ -128,7 +128,7 @@
                                 ?>
                             </p>
                             <!-- Link ke Detail Berita -->
-                            <a href="<?= base_url('berita/baca/' . $row['id']) ?>" class="mt-auto text-primary font-semibold hover:text-blue-800 flex items-center transition">
+                            <a href="<?= base_url('berita/baca/' . $row['slug']) ?>" class="mt-auto text-primary font-semibold hover:text-blue-800 flex items-center transition">
                                 Baca Detail <i class="fas fa-chevron-right ml-2 text-xs"></i>
                             </a>
                         </div>
@@ -140,8 +140,8 @@
 
         <!-- Tombol Mobile Show All -->
         <div class="mt-8 text-center md:hidden">
-            <a href="#" class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition w-full">
-                Lihat Semua Kabar
+            <a href="<?= base_url('/berita') ?>"class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition w-full">
+                Lihat Semua Berita
             </a>
         </div>
     </div>

@@ -434,6 +434,43 @@
     document.getElementById('searchBerita').addEventListener('keyup', filterBerita);
     document.getElementById('filterKategori').addEventListener('change', filterBerita);
 
+    // --- MODEL NAÏVE BAYES KLASIFIKASI TEKS ---
+    const naiveBayesModel = {
+        categories: ["Pendidikan", "Kegiatan", "Prestasi", "Pengumuman"],
+        wordCounts: {
+            "Pendidikan": { "belajar": 5, "siswa": 5, "guru": 5, "kelas": 4, "ujian": 4, "kurikulum": 3, "akademik": 3, "sekolah": 2, "nilai": 3, "pelajaran": 4, "semester": 3 },
+            "Kegiatan": { "ekstrakurikuler": 5, "pramuka": 4, "osis": 4, "kegiatan": 5, "acara": 4, "sosialisasi": 3, "porseni": 3, "kemah": 3, "kunjungan": 3, "lomba": 2 },
+            "Prestasi": { "juara": 6, "medali": 5, "prestasi": 6, "menang": 4, "penghargaan": 5, "olimpiade": 5, "nasional": 3, "emas": 4, "perak": 3, "perunggu": 3, "kompetisi": 4 },
+            "Pengumuman": { "libur": 5, "pemberitahuan": 5, "informasi": 4, "penting": 4, "jadwal": 5, "rapat": 4, "pendaftaran": 4, "syarat": 3, "batas": 3, "ditutup": 3, "dibuka": 3 }
+        },
+        totalWords: { "Pendidikan": 41, "Kegiatan": 36, "Prestasi": 48, "Pengumuman": 43 },
+        predict: function(text) {
+            let words = text.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
+            let allWords = new Set();
+            for(let cat in this.wordCounts) {
+                for(let w in this.wordCounts[cat]) { allWords.add(w); }
+            }
+            let vocabSize = allWords.size;
+            let maxScore = -Infinity;
+            let bestCat = "";
+
+            this.categories.forEach(cat => {
+                let score = Math.log(1 / this.categories.length); 
+                words.forEach(word => {
+                    if (allWords.has(word)) {
+                        let count = this.wordCounts[cat][word] || 0;
+                        score += Math.log((count + 1) / (this.totalWords[cat] + vocabSize));
+                    }
+                });
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestCat = cat;
+                }
+            });
+            return bestCat || "Pengumuman"; 
+        }
+    };
+
     // --- LOGIKA MULTI-STEP FORM (PREVIEW) ---
     document.addEventListener('DOMContentLoaded', function() {
         // [Variabel Tambah]
@@ -475,14 +512,26 @@
 
         // Aksi menuju Preview Tambah
         btnToPreview.addEventListener('click', function() {
+            let judulText = inputJudul.value;
+            let subteksText = inputSubteks.value;
+            let kontenHTML = cleanSummernoteHTML($('#editorTambah').summernote('code'));
+            let kontenText = kontenHTML.replace(/(<([^>]+)>)/gi, "").trim(); 
+            
+            // Eksekusi Naïve Bayes jika kategori tidak dipilih
+            if (!inputKategori.value && (judulText || kontenText)) {
+                let fullText = judulText + " " + subteksText + " " + kontenText;
+                let predictedCategory = naiveBayesModel.predict(fullText);
+                
+                inputKategori.value = predictedCategory;
+            }
+
             if (!inputJudul.value || !inputKategori.value) {
                 formBerita.reportValidity(); return;
             }
-            let kontenHTML = cleanSummernoteHTML($('#editorTambah').summernote('code'));
+            
             $('#editorTambah').summernote('code', kontenHTML); 
             
-            const cleanText = kontenHTML.replace(/(<([^>]+)>)/gi, "").trim();
-            if (cleanText === '') { alert("Isi berita tidak boleh kosong!"); return; }
+            if (kontenText === '') { alert("Isi berita tidak boleh kosong!"); return; }
 
             previewJudul.textContent = inputJudul.value;
             previewKategori.textContent = inputKategori.options[inputKategori.selectedIndex].text;

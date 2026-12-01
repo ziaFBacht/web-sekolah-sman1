@@ -6,10 +6,8 @@ class Home extends BaseController
 {
     public function index(): string
     {
-        // Memanggil model berita
         $beritaModel = new \App\Models\BeritaModel();
         
-        // Mengambil 3 berita terbaru dengan status 'published'
         $data = [
             'berita_terbaru' => $beritaModel->where('status', 'published')
                                             ->orderBy('created_at', 'DESC')
@@ -17,7 +15,6 @@ class Home extends BaseController
                                             ->findAll()
         ];
 
-        // Mengirimkan data ke view pages/home
         return view('pages/home', $data);
     }
 
@@ -30,44 +27,100 @@ class Home extends BaseController
         return view('pages/profil', $data);
     }
 
-   public function berita()
+    private function boyerMooreSearch($text, $pattern) 
+    {
+        // Ubah menjadi huruf kecil agar pencarian tidak case-sensitive
+        $text = strtolower($text);
+        $pattern = strtolower(trim($pattern));
+        $n = strlen($text);
+        $m = strlen($pattern);
+        
+        if ($m == 0) return true;
+        if ($n < $m) return false;
+
+        // Buat tabel Bad Character
+        $badChar = array_fill(0, 256, -1);
+        for ($i = 0; $i < $m; $i++) {
+            $badChar[ord($pattern[$i])] = $i;
+        }
+
+        // Proses Pencarian
+        $s = 0; // Pergeseran (Shift)
+        while ($s <= ($n - $m)) {
+            $j = $m - 1;
+
+            // Pencocokan dari kanan ke kiri
+            while ($j >= 0 && $pattern[$j] == $text[$s + $j]) {
+                $j--;
+            }
+
+            // Jika pola ditemukan
+            if ($j < 0) {
+                return true; 
+            } else {
+                // Hitung pergeseran berdasarkan tabel Bad Character
+                $charIndex = ord($text[$s + $j]);
+                $badCharValue = ($charIndex < 256 && $charIndex >= 0) ? $badChar[$charIndex] : -1; 
+                $s += max(1, $j - $badCharValue);
+            }
+        }
+        
+        return false;
+    }
+
+    public function berita()
     {
         $beritaModel = new \App\Models\BeritaModel();
-        $db = \Config\Database::connect(); // Panggil koneksi DB untuk sanitasi manual
         
         $keyword = $this->request->getGet('q');
         $kategoriFilter = $this->request->getGet('kategori');
         
         $builder = $beritaModel->select('berita.*, users.username as penulis')
                                ->join('users', 'users.id = berita.user_id', 'left')
-                               ->where('berita.status', 'published');
-        
-        // Fitur Search Bar (Pencarian Kata Utuh Tanpa Error CI4)
-        if ($keyword) {
-            // Escape keyword secara manual agar aman dari SQL Injection
-            $escapedKeyword = $db->escapeString($keyword);
-            
-            // Gunakan sintaks batas kata klasik MariaDB/MySQL
-            $regex = '[[:<:]]' . $escapedKeyword . '[[:>:]]';
-            
-            $builder->groupStart()
-                    // Parameter 'false' mencegah CI4 menambahkan tanda '=' secara otomatis
-                    ->where("berita.judul REGEXP '$regex'", null, false)
-                    ->orWhere("berita.subteks REGEXP '$regex'", null, false)
-                    ->orWhere("berita.konten REGEXP '$regex'", null, false)
-                    ->groupEnd();
-        }
+                               ->where('berita.status', 'published')
+                               ->orderBy('berita.created_at', 'DESC');
 
-        // Fitur Filter Kategori
+        // Filter Kategori tetap dijalankan di level Database agar efisien
         if ($kategoriFilter) {
             $builder->where('berita.kategori', $kategoriFilter);
         }
 
-        // Paginasi 1 Halaman = 5 Berita
-        $berita = $builder->orderBy('berita.created_at', 'DESC')->paginate(5);
-        $pager = $beritaModel->pager;
+        if ($keyword) {
+            // SKENARIO 1: Ada pencarian. Tarik data dan saring dengan Boyer-Moore
+            $semuaBerita = $builder->findAll();
+            $beritaTersaring = [];
 
-        // Penghitungan (Counter) Berita per Kategori
+            foreach ($semuaBerita as $item) {
+                // Cari kata kunci di Judul, Subteks, dan Konten (hapus tag HTML untuk konten)
+                $matchJudul   = $this->boyerMooreSearch($item['judul'], $keyword);
+                $matchSubteks = $this->boyerMooreSearch($item['subteks'], $keyword);
+                $matchKonten  = $this->boyerMooreSearch(strip_tags($item['konten']), $keyword);
+
+                if ($matchJudul || $matchSubteks || $matchKonten) {
+                    $beritaTersaring[] = $item;
+                }
+            }
+
+            // Paginasi Manual untuk data Array
+            $perPage = 5;
+            $page    = (int)($this->request->getGet('page') ?? 1);
+            $offset  = ($page - 1) * $perPage;
+            $total   = count($beritaTersaring);
+            
+            // Potong array sesuai halaman yang sedang aktif
+            $berita = array_slice($beritaTersaring, $offset, $perPage);
+            
+            // Buat instance pager bawaan CI4 untuk hasil manual
+            $pager = \Config\Services::pager();
+            $pager->makeLinks($page, $perPage, $total, 'default_full');
+
+        } else {
+            // SKENARIO 2: Tidak ada pencarian. Gunakan Paginasi Database CI4 standar
+            $berita = $builder->paginate(5);
+            $pager  = $beritaModel->pager;
+        }
+
+        // Penghitungan Berita per Kategori
         $kategoriCounts = $beritaModel->select('kategori, COUNT(id) as total')
                                       ->where('status', 'published')
                                       ->groupBy('kategori')
@@ -93,10 +146,8 @@ class Home extends BaseController
     public function baca($slug = null)
     {
         $beritaModel = new \App\Models\BeritaModel();
-        
         $berita = $beritaModel->getBeritaWithAuthor($slug);
         
-        // Jika slug tidak ditemukan di database, lemparkan error 404
         if (!$berita) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }

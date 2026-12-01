@@ -23,9 +23,9 @@
     <!-- Zig-Zag 1: Teks Kiri, Gambar Kanan -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20">
         <div class="order-2 md:order-1">
-            <h3 class="text-2xl font-bold text-gray-900 mb-4">Visi & Misi</h3>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">Visi</h3>
             <p class="text-gray-600 leading-relaxed">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur vel risus mauris. Phasellus tristique viverra sapien ut venenatis. Suspendisse euismod risus eget libero varius, sit amet interdum lorem interdum.
+                Terbentuknya insan yang unggul dalam iman dan taqwa, ilmu pengetahuan dan teknologi, mandiri, berwawasan lingkungan, berbudaya, serta berkompetensi global selaras dengan Tujuan Pendidikan Nasional
             </p>
         </div>
         <div class="order-1 md:order-2">
@@ -46,9 +46,16 @@
             </div>
         </div>
         <div class="order-2">
-            <h3 class="text-2xl font-bold text-gray-900 mb-4">Fasilitas Unggulan</h3>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">Misi</h3>
             <p class="text-gray-600 leading-relaxed">
-                Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Praesent sit amet est vel eros semper vestibulum. Integer at tellus velit.
+                <ol type="1" class="list-decimal list-inside mb-4">
+                    <li>Melaksanakan kegiatan untuk meningkatkan akhlak mulia yang berlandaskan keimanan dan ketaqwaan kepada Tuhan Yang Maha Esa.</li>
+                    <li>Melaksanakan pembelajaran, pelatihan, dan pembimbingan yang bermakna pada siswa untuk menguasai ilmu pengetahuan dan teknologi.</li>
+                    <li>Melaksanakan kebiasaan mandiri melalui kegiatan identifikasi, pengembangan dan fasilitasi pencapaian prestasi minat dan bakat siswa.</li>
+                    <li>Menerapkan budaya peduli lingkungan melalui program sekolah adiwiyata.</li>
+                    <li>Menumbuhkembangkan cinta budaya bangsa melalui sekolah adipangastuti dan kegiatan ekstrakurikuler.</li>
+                    <li>Membangun kompetensi global (kemampuan berpikir kreatif, berpikir kritis, berkomunikasi, dan berkolaborasi) melalui kegiatan pembelajaran Projek Penguatan Profil Pelajar Pancasila (P5).</li>
+                </ol>
             </p>
         </div>
     </div>

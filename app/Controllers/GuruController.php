@@ -27,7 +27,7 @@ class GuruController extends BaseController
         $profilGuru = $guruModel->where('nip', $nip)->first();
 
         $data = [
-            'title'    => 'Portal Guru',
+            'title'    => 'Dashboard Guru',
             'username' => $nip,
             'profil'   => $profilGuru // Kirim profil lengkap ke view
         ];

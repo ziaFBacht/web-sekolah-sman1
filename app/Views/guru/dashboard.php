@@ -8,7 +8,6 @@
             <i class="fas fa-chalkboard-teacher text-6xl"></i>
         </div>
         <h2 class="text-2xl font-bold text-gray-700 mb-2">Selamat Datang, <?= esc($username ?? 'Guru') ?>!</h2>
-        <p class="text-gray-500">Konten dashboard manajemen pengajaran saat ini sedang dipersiapkan.</p>
     </div>
 
 <?= $this->endSection() ?>
