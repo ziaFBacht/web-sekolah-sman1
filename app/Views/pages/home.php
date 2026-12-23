@@ -5,17 +5,18 @@
 <?= $this->section('content') ?>
 <!-- Hero Section -->
 <section class="relative h-screen flex items-center justify-center overflow-hidden bg-gray-900">
-    <!-- Video Background & Dark Overlay -->
+    <!-- Background & Dark Overlay -->
     <div class="absolute inset-0 z-0">
+        <!--
         <video autoplay loop muted playsinline class="w-full h-full object-cover pointer-events-none">
             <source src="<?= base_url('assets/videos/hero-bg.mp4') ?>" type="video/mp4">
         </video>
-        
+        -->
         <!-- Overlay hitam dengan opacity 70% agar video gelap dan teks menonjol -->
-        <div class="absolute inset-0 bg-black/70"></div>
+        <!-- <div class="absolute inset-0 bg-black/70"></div> -->
 
         <!-- Alternatif: Gradient Overlay (Hapus tanda komentar pada baris di bawah ini dan hapus baris bg-black/70 di atas jika ingin kembali memakai gradient) -->
-        <!-- <div class="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-gray-900/70"></div> -->
+        <div class="absolute inset-0 bg-linear-to-r from-blue-400/80 to-gray-900/70"></div>
     </div>
 
     <!-- Teks Konten -->
