@@ -62,3 +62,5 @@ $routes->post('guru/berita/store', 'GuruBeritaController::store');
 $routes->post('guru/berita/update', 'GuruBeritaController::update');
 $routes->get('guru/berita/delete/(:num)', 'GuruBeritaController::delete/$1');
 $routes->post('guru/berita/uploadImage', 'GuruBeritaController::uploadImage');
+
+$routes->get('benchmark', 'Home::benchmark');

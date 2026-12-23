@@ -13,7 +13,7 @@
             <div class="hidden md:flex space-x-8 items-center">
                 <a href="<?= base_url('/') ?>" class="text-gray-900 hover:text-primary font-medium transition">Beranda</a>
                 <a href="<?= base_url('/profil') ?>" class="text-gray-700 hover:text-primary font-medium transition">Profil</a>
-                <a href="#" class="text-gray-700 hover:text-primary font-medium transition">Akademik</a>
+                <a href="#" class="text-gray-700 hover:text-primary font-medium transition">Galeri</a>
                 <a href="<?= base_url('/berita') ?>" class="text-gray-700 hover:text-primary font-medium transition">Berita</a>
                 <!-- Tombol CTA -->
                 <a href="#" class="bg-primary hover:bg-blue-900 text-white px-6 py-2.5 rounded-full font-semibold transition shadow-lg shadow-blue-900/30">

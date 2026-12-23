@@ -25,6 +25,7 @@
             <select id="filterKategori" class="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring focus:ring-blue-200 outline-none">
                 <option value="">Semua Kategori</option>
                 <option value="Pendidikan">Pendidikan</option>
+                <option value="Artikel">Artikel</option>
                 <option value="Kegiatan">Kegiatan</option>
                 <option value="Prestasi">Prestasi</option>
                 <option value="Pengumuman">Pengumuman</option>
@@ -122,6 +123,7 @@
                         <select name="kategori" id="inputKategori" class="w-full border rounded px-3 py-2" required>
                             <option value="">-- Pilih --</option>
                             <option value="Pendidikan">Pendidikan</option>
+                            <option value="Artikel">Artikel</option>
                             <option value="Kegiatan">Kegiatan Sekolah</option>
                             <option value="Prestasi">Prestasi</option>
                             <option value="Pengumuman">Pengumuman</option>
@@ -229,6 +231,7 @@
                         <label class="block text-sm font-semibold mb-1">Kategori</label>
                         <select name="kategori" id="editKategori" required class="w-full border rounded px-3 py-2">
                             <option value="Pendidikan">Pendidikan</option>
+                            <option value="Artikel">Artikel</option>
                             <option value="Kegiatan">Kegiatan Sekolah</option>
                             <option value="Prestasi">Prestasi</option>
                             <option value="Pengumuman">Pengumuman</option>
@@ -467,7 +470,7 @@
                     bestCat = cat;
                 }
             });
-            return bestCat || "Pengumuman"; 
+            return bestCat || "Artikel"; 
         }
     };
 
